@@ -1,0 +1,237 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Dashboard - XYZ Hospital</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        body {
+            background: #f1f5f9;
+            font-family: Arial, sans-serif;
+        }
+
+        .header {
+            background: linear-gradient(120deg, #075985, #2563eb);
+            color: white;
+            padding: 25px;
+            border-radius: 12px;
+        }
+
+        .stat-card {
+            border: none;
+            border-radius: 12px;
+        }
+
+        .table th {
+            background: #e0f2fe;
+            white-space: nowrap;
+        }
+
+        .main-card {
+            border: none;
+            border-radius: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container-fluid p-4">
+
+    <div class="header d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+            <h2>XYZ Hospital</h2>
+            <h4>Welcome, {{ doctor.name }}</h4>
+            <p class="mb-0">Specialization: {{ doctor.specialization }}</p>
+        </div>
+
+        <a href="{{ url_for('main.logout') }}" class="btn btn-light">
+            Logout
+        </a>
+    </div>
+
+    <div class="row mt-4 g-3">
+
+        <div class="col-md-4">
+            <div class="card stat-card shadow p-3">
+                <h6>Total Appointments</h6>
+                <h2 class="text-primary">{{ appointments|length }}</h2>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card stat-card shadow p-3">
+                <h6>Pending Appointments</h6>
+                <h2 class="text-warning">
+                    {{ appointments|selectattr('0.status', 'equalto', 'Pending')|list|length }}
+                </h2>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card stat-card shadow p-3">
+                <h6>Approved Appointments</h6>
+                <h2 class="text-success">
+                    {{ appointments|selectattr('0.status', 'equalto', 'Approved')|list|length }}
+                </h2>
+            </div>
+        </div>
+
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show mt-3">
+                    {{ message }}
+                    <button type="button" class="btn-close"
+                            data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="card main-card shadow mt-4">
+
+        <div class="card-header bg-white p-3">
+            <h4 class="mb-0">My Appointments</h4>
+        </div>
+
+        <div class="card-body table-responsive">
+
+            <table class="table table-bordered table-hover align-middle">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Patient</th>
+                        <th>Age</th>
+                        <th>Gender</th>
+                        <th>Contact</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                {% for appointment, patient, user in appointments %}
+
+                    <tr>
+                        <td>{{ appointment.appointment_id }}</td>
+
+                        <td>{{ user.full_name }}</td>
+
+                        <td>{{ patient.age }}</td>
+
+                        <td>{{ patient.gender }}</td>
+
+                        <td>{{ patient.contact_number }}</td>
+
+                        <td>{{ appointment.appointment_date }}</td>
+
+                        <td>
+                            {{ appointment.time_slot.strftime('%I:%M %p') }}
+                        </td>
+
+                        <td>
+                            {% if appointment.status == 'Approved' %}
+                                <span class="badge bg-success">Approved</span>
+                            {% elif appointment.status == 'Pending' %}
+                                <span class="badge bg-warning text-dark">Pending</span>
+                            {% elif appointment.status == 'Rejected' %}
+                                <span class="badge bg-danger">Rejected</span>
+                            {% elif appointment.status == 'Completed' %}
+                                <span class="badge bg-primary">Completed</span>
+                            {% elif appointment.status == 'Cancelled' %}
+                                <span class="badge bg-secondary">Cancelled</span>
+                            {% else %}
+                                <span class="badge bg-secondary">
+                                    {{ appointment.status }}
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+
+                            {% if appointment.status == 'Pending' %}
+
+                                <form method="POST"
+                                      action="{{ url_for('main.update_appointment_status', appointment_id=appointment.appointment_id) }}"
+                                      class="d-inline">
+
+                                    <input type="hidden" name="status"
+                                           value="Approved">
+
+                                    <button class="btn btn-success btn-sm">
+                                        Approve
+                                    </button>
+                                </form>
+
+                                <form method="POST"
+                                      action="{{ url_for('main.update_appointment_status', appointment_id=appointment.appointment_id) }}"
+                                      class="d-inline">
+
+                                    <input type="hidden" name="status"
+                                           value="Rejected">
+
+                                    <button class="btn btn-danger btn-sm">
+                                        Reject
+                                    </button>
+                                </form>
+
+                            {% elif appointment.status in ['Approved', 'Completed'] %}
+
+                                {% if appointment.prescription %}
+
+                                    <span class="badge bg-info text-dark">
+                                        Prescription Created
+                                    </span>
+
+                                {% else %}
+
+                                    <a href="{{ url_for('main.write_prescription', appointment_id=appointment.appointment_id) }}"
+                                       class="btn btn-primary btn-sm">
+                                        Write Prescription
+                                    </a>
+
+                                {% endif %}
+
+                            {% else %}
+
+                                <span class="text-muted">No Action</span>
+
+                            {% endif %}
+
+                        </td>
+                    </tr>
+
+                {% else %}
+
+                    <tr>
+                        <td colspan="9" class="text-center text-muted p-4">
+                            No appointments available.
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

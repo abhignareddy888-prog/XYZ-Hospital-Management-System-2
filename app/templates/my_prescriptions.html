@@ -1,0 +1,148 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Prescriptions | XYZ Hospital</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f4f7fb;
+            font-family: Arial, sans-serif;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #087f8c, #164e8a);
+            color: white;
+            padding: 25px;
+            border-radius: 0 0 20px 20px;
+        }
+
+        .prescription-card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.07);
+            margin-bottom: 25px;
+        }
+
+        .medicine-table th {
+            background: #eaf4f7;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="header">
+    <div class="container">
+        <h2>💊 My Prescriptions</h2>
+        <p class="mb-0">View your diagnosis and prescribed medicines</p>
+    </div>
+</div>
+
+<div class="container py-4">
+
+    <div class="mb-4">
+        <a href="{{ url_for('main.dashboard') }}" class="btn btn-outline-primary">
+            ← Back to Dashboard
+        </a>
+    </div>
+
+    {% if prescription_records %}
+
+        {% for record in prescription_records %}
+
+        <div class="card prescription-card">
+            <div class="card-body p-4">
+
+                <div class="d-flex justify-content-between flex-wrap">
+                    <div>
+                        <h5 class="text-primary">
+                            Prescription #{{ record.prescription.prescription_id }}
+                        </h5>
+
+                        <p class="text-muted mb-1">
+                            Date: {{ record.prescription.prescription_date }}
+                        </p>
+
+                        <p class="text-muted">
+                            Doctor:
+                            {{ record.doctor.name if record.doctor else 'Not available' }}
+                        </p>
+                    </div>
+
+                    <div>
+                        <span class="badge bg-primary">
+                            Appointment #{{ record.appointment.appointment_id }}
+                        </span>
+                    </div>
+                </div>
+
+                <hr>
+
+                <h6>Diagnosis</h6>
+                <p>{{ record.prescription.diagnosis or 'Not specified' }}</p>
+
+                <h6 class="mt-4">Prescribed Medicines</h6>
+
+                {% if record.items %}
+
+                <div class="table-responsive">
+                    <table class="table table-bordered medicine-table">
+                        <thead>
+                            <tr>
+                                <th>Medicine</th>
+                                <th>Dosage</th>
+                                <th>Duration</th>
+                                <th>Quantity</th>
+                                <th>Dispense Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for item, medicine in record["items"] %}
+                            <tr>
+                                <td>
+                                    {{ medicine.medicine_name if medicine else 'Unavailable' }}
+                                </td>
+                                <td>{{ item.dosage }}</td>
+                                <td>{{ item.duration }}</td>
+                                <td>{{ item.quantity }}</td>
+                                <td>
+                                    {% if item.dispense_status == 'Dispensed' %}
+                                        <span class="badge bg-success">Dispensed</span>
+                                    {% else %}
+                                        <span class="badge bg-warning text-dark">Pending</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                {% else %}
+                    <p class="text-muted">No medicines listed for this prescription.</p>
+                {% endif %}
+
+            </div>
+        </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="card text-center p-5 shadow-sm">
+            <h4 class="text-muted">No Prescriptions Found</h4>
+            <p>You don't have any prescriptions yet.</p>
+        </div>
+
+    {% endif %}
+
+</div>
+
+</body>
+</html>

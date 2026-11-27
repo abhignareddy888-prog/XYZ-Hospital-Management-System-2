@@ -1,0 +1,250 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Appointments - XYZ Hospital</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px #00000015;
+        }
+
+        h2 {
+            color: #087e8b;
+            text-align: center;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #087e8b;
+            color: white;
+        }
+
+        .status {
+            font-weight: bold;
+        }
+
+        .pending {
+            color: #d97706;
+        }
+
+        .approved {
+            color: #16a34a;
+        }
+
+        .cancelled {
+            color: #dc2626;
+        }
+
+        .cancel-btn {
+            background: #dc2626;
+            color: white;
+            border: none;
+            padding: 8px 13px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .cancel-btn:hover {
+            background: #b91c1c;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 25px;
+            color: #666;
+        }
+
+        .back-btn, .book-btn {
+            display: inline-block;
+            margin-top: 20px;
+            margin-right: 10px;
+            padding: 10px 16px;
+            border-radius: 5px;
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .back-btn {
+            background: #087e8b;
+        }
+
+        .book-btn {
+            background: #16a34a;
+        }
+
+        .message {
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            background: #e0f2fe;
+            color: #075985;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>My Appointment History</h2>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    {% if appointments %}
+
+    <div class="table-wrapper">
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Appointment ID</th>
+                    <th>Doctor</th>
+                    <th>Specialization</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for appointment, doctor in appointments %}
+
+                <tr>
+
+                    <td>{{ appointment.appointment_id }}</td>
+
+                    <td>{{ doctor.name }}</td>
+
+                    <td>{{ doctor.specialization }}</td>
+
+                    <td>
+                        {{ appointment.appointment_date }}
+                    </td>
+
+                    <td>
+                        {% if appointment.time_slot.strftime is defined %}
+                            {{ appointment.time_slot.strftime('%I:%M %p') }}
+                        {% else %}
+                            {{ appointment.time_slot }}
+                        {% endif %}
+                    </td>
+
+                    <td class="status">
+
+                        {% if appointment.status == "Pending" %}
+
+                            <span class="pending">Pending</span>
+
+                        {% elif appointment.status == "Approved" %}
+
+                            <span class="approved">Approved</span>
+
+                        {% elif appointment.status == "Cancelled" %}
+
+                            <span class="cancelled">Cancelled</span>
+
+                        {% else %}
+
+                            {{ appointment.status }}
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        {% if appointment.status == "Pending" %}
+
+                            <form method="POST"
+                                  action="{{ url_for('main.cancel_appointment', appointment_id=appointment.appointment_id) }}"
+                                  onsubmit="return confirm('Are you sure you want to cancel this appointment?');">
+
+                                <button type="submit" class="cancel-btn">
+                                    Cancel
+                                </button>
+
+                            </form>
+
+                        {% else %}
+
+                            <span>No action</span>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% else %}
+
+        <div class="empty">
+
+            <h3>No appointments found.</h3>
+
+            <p>Your appointment history will appear here.</p>
+
+        </div>
+
+    {% endif %}
+
+    <a href="{{ url_for('main.dashboard') }}" class="back-btn">
+        ← Back to Dashboard
+    </a>
+
+    <a href="{{ url_for('main.doctors') }}" class="book-btn">
+        Book New Appointment
+    </a>
+
+</div>
+
+</body>
+</html>

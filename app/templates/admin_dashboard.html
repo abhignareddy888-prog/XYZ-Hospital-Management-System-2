@@ -1,0 +1,1280 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Admin Dashboard | XYZ Hospital</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        body {
+            background: #f1f5f9;
+            font-family: Arial, sans-serif;
+        }
+
+        .sidebar {
+            min-height: 100vh;
+            background: linear-gradient(180deg, #123c69, #0b2545);
+            color: white;
+            padding: 25px 18px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 13px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        .sidebar a:hover {
+            background: #285b91;
+        }
+
+        .topbar {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px #00000010;
+        }
+
+        .stat-card {
+            border: none;
+            border-radius: 14px;
+            padding: 22px;
+            color: white;
+            min-height: 135px;
+            box-shadow: 0 4px 12px #00000012;
+        }
+
+        .blue { background: #2563eb; }
+        .green { background: #059669; }
+        .purple { background: #7c3aed; }
+        .orange { background: #ea580c; }
+
+        .content-card {
+            background: white;
+            padding: 22px;
+            border-radius: 14px;
+            margin-top: 25px;
+            box-shadow: 0 2px 12px #0000000c;
+        }
+
+        .table th {
+            background: #eaf1f8;
+            white-space: nowrap;
+        }
+
+        .section-title {
+            font-weight: bold;
+            color: #123c69;
+        }
+
+        .action-form {
+            display: inline-block;
+            margin: 2px;
+        }
+
+        .doctor-form-card {
+            background: #f8fbff;
+            border: 1px solid #dbeafe;
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 20px;
+        }
+
+        .doctor-actions {
+            min-width: 110px;
+            white-space: nowrap;
+        }
+
+        .table td {
+            vertical-align: middle;
+        }
+
+        @media(max-width: 768px) {
+            .sidebar {
+                min-height: auto;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="container-fluid">
+
+    <div class="row">
+
+        <!-- SIDEBAR -->
+
+        <div class="col-md-2 sidebar">
+
+            <h3 class="text-center mb-4">
+                🏥 XYZ Hospital
+            </h3>
+
+            <p class="text-center">
+                Administrator
+            </p>
+
+            <hr>
+
+            <a href="#overview">📊 Dashboard</a>
+            <a href="#patients">👥 Patients</a>
+            <a href="#doctors">🩺 Doctors</a>
+            <a href="#pharmacy">💊 Pharmacy Staff</a>
+            <a href="#billing-staff">💳 Billing Staff</a>
+            <a href="#appointments">📅 Appointments</a>
+            <a href="/logout">🚪 Logout</a>
+
+        </div>
+
+
+        <!-- MAIN CONTENT -->
+
+        <div class="col-md-10 p-4">
+
+            <!-- TOP BAR -->
+
+            <div class="topbar d-flex justify-content-between align-items-center flex-wrap gap-2">
+
+                <div>
+                    <h3 class="mb-1">Admin Dashboard</h3>
+
+                    <p class="text-muted mb-0">
+                        Welcome, {{ current_user.full_name }}
+                    </p>
+                </div>
+
+                <span class="badge bg-primary p-2">
+                    Administrator
+                </span>
+
+            </div>
+
+
+            <!-- FLASH MESSAGES -->
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% for category, message in messages %}
+
+                    <div class="alert alert-{{ category }} alert-dismissible fade show mt-3"
+                         role="alert">
+
+                        {{ message }}
+
+                        <button type="button"
+                                class="btn-close"
+                                data-bs-dismiss="alert">
+                        </button>
+
+                    </div>
+
+                {% endfor %}
+            {% endwith %}
+
+
+            <!-- OVERVIEW -->
+
+            <section id="overview">
+
+                <h4 class="section-title mt-4 mb-3">
+                    Hospital Overview
+                </h4>
+
+                <div class="row g-3">
+
+                    <div class="col-md-3 col-sm-6">
+                        <div class="stat-card blue">
+                            <h6>Total Patients</h6>
+                            <h2>{{ total_patients }}</h2>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 col-sm-6">
+                        <div class="stat-card green">
+                            <h6>Total Doctors</h6>
+                            <h2>{{ total_doctors }}</h2>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 col-sm-6">
+                        <div class="stat-card purple">
+                            <h6>Total Appointments</h6>
+                            <h2>{{ total_appointments }}</h2>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 col-sm-6">
+                        <div class="stat-card orange">
+                            <h6>Pending Appointments</h6>
+                            <h2>{{ pending_appointments }}</h2>
+                        </div>
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- APPOINTMENT STATUS SUMMARY -->
+
+            <div class="content-card">
+
+                <h5 class="section-title">
+                    Appointment Status Summary
+                </h5>
+
+                <div class="row mt-3 text-center g-3">
+
+                    <div class="col-md-4">
+                        <h4 class="text-success">
+                            {{ approved_appointments }}
+                        </h4>
+                        <p>Approved</p>
+                    </div>
+
+                    <div class="col-md-4">
+                        <h4 class="text-primary">
+                            {{ completed_appointments }}
+                        </h4>
+                        <p>Completed</p>
+                    </div>
+
+                    <div class="col-md-4">
+                        <h4 class="text-danger">
+                            {{ rejected_appointments }}
+                        </h4>
+                        <p>Rejected</p>
+                    </div>
+
+                    <div class="col-md-4">
+                        <h4 class="text-secondary">
+                            {{ cancelled_appointments }}
+                        </h4>
+                        <p>Cancelled</p>
+                    </div>
+
+                    <div class="col-md-4">
+                        <h4 class="text-warning">
+                            {{ pending_appointments }}
+                        </h4>
+                        <p>Pending</p>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- PATIENTS -->
+
+            <section id="patients" class="content-card">
+
+                <h5 class="section-title mb-3">
+                    Registered Patients
+                </h5>
+
+                <div class="mb-3">
+                    <input type="search"
+                           id="patientSearch"
+                           class="form-control"
+                           placeholder="🔍 Search patients by ID, name, email, age, gender or contact...">
+                </div>
+
+                <div class="table-responsive">
+
+                    <table id="patientsTable"
+                           class="table table-bordered table-hover">
+
+                        <thead>
+                            <tr>
+                                <th>Patient ID</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Age</th>
+                                <th>Gender</th>
+                                <th>Contact</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for patient, user in patients %}
+
+                            <tr>
+                                <td>{{ patient.patient_id }}</td>
+                                <td>{{ user.full_name }}</td>
+                                <td>{{ user.email }}</td>
+                                <td>{{ patient.age }}</td>
+                                <td>{{ patient.gender }}</td>
+                                <td>{{ patient.contact_number }}</td>
+                            </tr>
+
+                            {% else %}
+
+                            <tr>
+                                <td colspan="6" class="text-center">
+                                    No patients registered yet.
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+
+            <!-- DOCTORS -->
+
+            <section id="doctors" class="content-card">
+
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+
+                    <h5 class="section-title mb-0">
+                        Hospital Doctors
+                    </h5>
+
+                    <a href="#add-doctor" class="btn btn-primary btn-sm">
+                        + Add New Doctor
+                    </a>
+
+                </div>
+
+
+                <!-- ADD NEW DOCTOR FORM -->
+
+                <div id="add-doctor" class="doctor-form-card">
+
+                    <h6 class="section-title mb-3">
+                        Add New Doctor
+                    </h6>
+
+                    <form method="POST"
+                          action="{{ url_for('main.admin_add_doctor') }}">
+
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+                                <label for="doctor_name" class="form-label">
+                                    Doctor Name
+                                </label>
+
+                                <input type="text"
+                                       class="form-control"
+                                       id="doctor_name"
+                                       name="name"
+                                       placeholder="e.g. Dr. Rahul Kumar"
+                                       required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="doctor_email" class="form-label">
+                                    Email Address
+                                </label>
+
+                                <input type="email"
+                                       class="form-control"
+                                       id="doctor_email"
+                                       name="email"
+                                       placeholder="doctor@example.com"
+                                       required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="doctor_password" class="form-label">
+                                    Login Password
+                                </label>
+
+                                <input type="password"
+                                       class="form-control"
+                                       id="doctor_password"
+                                       name="password"
+                                       minlength="8"
+                                       required>
+
+                                <small class="text-muted">
+                                    At least 8 characters.
+                                </small>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="doctor_specialization" class="form-label">
+                                    Specialization
+                                </label>
+
+                                <input type="text"
+                                       class="form-control"
+                                       id="doctor_specialization"
+                                       name="specialization"
+                                       placeholder="e.g. Cardiology"
+                                       required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="doctor_contact" class="form-label">
+                                    Contact Number
+                                </label>
+
+                                <input type="tel"
+                                       class="form-control"
+                                       id="doctor_contact"
+                                       name="contact_number"
+                                       placeholder="Contact number"
+                                       required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="doctor_fee" class="form-label">
+                                    Consultation Fee (₹)
+                                </label>
+
+                                <input type="number"
+                                       class="form-control"
+                                       id="doctor_fee"
+                                       name="consultation_fee"
+                                       min="0"
+                                       step="0.01"
+                                       required>
+                            </div>
+
+                            <div class="col-12">
+
+                                <button type="submit" class="btn btn-success">
+                                    Add Doctor
+                                </button>
+
+                                <button type="reset"
+                                        class="btn btn-outline-secondary">
+                                    Clear
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+
+                <!-- DOCTOR SEARCH -->
+
+                <div class="mb-3">
+
+                    <input type="search"
+                           id="doctorSearch"
+                           class="form-control"
+                           placeholder="🔍 Search doctors by ID, name, specialization, contact or fee...">
+
+                </div>
+
+
+                <!-- DOCTOR TABLE -->
+
+                <div class="table-responsive">
+
+                    <table id="doctorsTable"
+                           class="table table-bordered table-hover">
+
+                        <thead>
+
+                            <tr>
+                                <th>Doctor ID</th>
+                                <th>Name</th>
+                                <th>Specialization</th>
+                                <th>Contact</th>
+                                <th>Consultation Fee</th>
+                                <th>Availability</th>
+                                <th>Action</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            {% for doctor in doctors %}
+
+                            <tr>
+
+                                <td>{{ doctor.doctor_id }}</td>
+                                <td>{{ doctor.name }}</td>
+                                <td>{{ doctor.specialization }}</td>
+
+                                <td>
+                                    {{ doctor.contact_number or 'N/A' }}
+                                </td>
+
+                                <td>
+                                    ₹{{ doctor.consultation_fee }}
+                                </td>
+
+                                <td>
+
+                                    {% if doctor.is_available %}
+
+                                        <span class="badge bg-success">
+                                            Available
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="badge bg-danger">
+                                            Unavailable
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                                <td class="doctor-actions">
+
+                                    <button type="button"
+                                            class="btn btn-warning btn-sm mb-1"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#editDoctor{{ doctor.doctor_id }}">
+
+                                        Edit
+
+                                    </button>
+
+                                    <form method="POST"
+                                          action="{{ url_for('main.admin_delete_doctor', doctor_id=doctor.doctor_id) }}"
+                                          onsubmit="return confirm('Are you sure you want to delete this doctor? Doctors with appointment history cannot be deleted.');">
+
+                                        <button type="submit"
+                                                class="btn btn-danger btn-sm">
+                                            Delete
+                                        </button>
+
+                                    </form>
+
+
+                                    <!-- EDIT DOCTOR MODAL -->
+
+                                    <div class="modal fade"
+                                         id="editDoctor{{ doctor.doctor_id }}"
+                                         tabindex="-1"
+                                         aria-hidden="true">
+
+                                        <div class="modal-dialog modal-dialog-centered">
+
+                                            <div class="modal-content">
+
+                                                <div class="modal-header bg-primary text-white">
+
+                                                    <h5 class="modal-title">
+                                                        Edit Doctor Details
+                                                    </h5>
+
+                                                    <button type="button"
+                                                            class="btn-close btn-close-white"
+                                                            data-bs-dismiss="modal">
+                                                    </button>
+
+                                                </div>
+
+                                                <form method="POST"
+                                                      action="{{ url_for('main.admin_edit_doctor', doctor_id=doctor.doctor_id) }}">
+
+                                                    <div class="modal-body text-start">
+
+                                                        <div class="mb-3">
+                                                            <label class="form-label">
+                                                                Doctor Name
+                                                            </label>
+
+                                                            <input type="text"
+                                                                   name="name"
+                                                                   class="form-control"
+                                                                   value="{{ doctor.name }}"
+                                                                   required>
+                                                        </div>
+
+                                                        <div class="mb-3">
+                                                            <label class="form-label">
+                                                                Specialization
+                                                            </label>
+
+                                                            <input type="text"
+                                                                   name="specialization"
+                                                                   class="form-control"
+                                                                   value="{{ doctor.specialization }}"
+                                                                   required>
+                                                        </div>
+
+                                                        <div class="mb-3">
+                                                            <label class="form-label">
+                                                                Contact Number
+                                                            </label>
+
+                                                            <input type="tel"
+                                                                   name="contact_number"
+                                                                   class="form-control"
+                                                                   value="{{ doctor.contact_number or '' }}"
+                                                                   required>
+                                                        </div>
+
+                                                        <div class="mb-3">
+                                                            <label class="form-label">
+                                                                Consultation Fee (₹)
+                                                            </label>
+
+                                                            <input type="number"
+                                                                   name="consultation_fee"
+                                                                   class="form-control"
+                                                                   value="{{ doctor.consultation_fee }}"
+                                                                   min="0"
+                                                                   step="0.01"
+                                                                   required>
+                                                        </div>
+
+                                                        <div class="mb-3">
+                                                            <label class="form-label">
+                                                                Availability
+                                                            </label>
+
+                                                            <select name="is_available"
+                                                                    class="form-select"
+                                                                    required>
+
+                                                                <option value="true"
+                                                                    {% if doctor.is_available %}selected{% endif %}>
+                                                                    Available
+                                                                </option>
+
+                                                                <option value="false"
+                                                                    {% if not doctor.is_available %}selected{% endif %}>
+                                                                    Unavailable
+                                                                </option>
+
+                                                            </select>
+                                                        </div>
+
+                                                    </div>
+
+                                                    <div class="modal-footer">
+
+                                                        <button type="button"
+                                                                class="btn btn-secondary"
+                                                                data-bs-dismiss="modal">
+                                                            Close
+                                                        </button>
+
+                                                        <button type="submit"
+                                                                class="btn btn-success">
+                                                            Save Changes
+                                                        </button>
+
+                                                    </div>
+
+                                                </form>
+
+                                            </div>
+
+                                        </div>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                            {% else %}
+
+                            <tr>
+                                <td colspan="7" class="text-center">
+                                    No doctors found.
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+
+            <!-- PHARMACY STAFF MANAGEMENT -->
+
+            <section id="pharmacy" class="content-card">
+
+                <h5 class="section-title mb-3">
+                    💊 Medical Store Staff Management
+                </h5>
+
+                <div class="doctor-form-card">
+
+                    <h6 class="section-title mb-3">
+                        Create Pharmacy Staff Account
+                    </h6>
+
+                    <form method="POST"
+                          action="{{ url_for('main.admin_add_pharmacy_staff') }}">
+
+                        <div class="row g-3">
+
+                            <div class="col-md-4">
+
+                                <label class="form-label">
+                                    Staff Name
+                                </label>
+
+                                <input type="text"
+                                       name="full_name"
+                                       class="form-control"
+                                       placeholder="Enter staff name"
+                                       required>
+
+                            </div>
+
+                            <div class="col-md-4">
+
+                                <label class="form-label">
+                                    Email Address
+                                </label>
+
+                                <input type="email"
+                                       name="email"
+                                       class="form-control"
+                                       placeholder="staff@example.com"
+                                       required>
+
+                            </div>
+
+                            <div class="col-md-4">
+
+                                <label class="form-label">
+                                    Password
+                                </label>
+
+                                <input type="password"
+                                       name="password"
+                                       class="form-control"
+                                       minlength="8"
+                                       placeholder="Minimum 8 characters"
+                                       required>
+
+                            </div>
+
+                            <div class="col-12">
+
+                                <button type="submit" class="btn btn-success">
+                                    + Create Pharmacy Account
+                                </button>
+
+                                <button type="reset"
+                                        class="btn btn-outline-secondary">
+                                    Clear
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+
+                <!-- REGISTERED PHARMACY STAFF -->
+
+                <h6 class="section-title mt-4 mb-3">
+                    Registered Pharmacy Staff
+                </h6>
+
+                <div class="table-responsive">
+
+                    <table class="table table-bordered table-hover">
+
+                        <thead>
+
+                            <tr>
+                                <th>User ID</th>
+                                <th>Staff Name</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Account Status</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            {% for staff in pharmacy_staff %}
+
+                            <tr>
+
+                                <td>{{ staff.user_id }}</td>
+
+                                <td>{{ staff.full_name }}</td>
+
+                                <td>{{ staff.email }}</td>
+
+                                <td>
+                                    <span class="badge bg-info text-dark">
+                                        Pharmacy
+                                    </span>
+                                </td>
+
+                                <td>
+
+                                    {% if staff.is_active %}
+
+                                        <span class="badge bg-success">
+                                            Active
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="badge bg-danger">
+                                            Inactive
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                            {% else %}
+
+                            <tr>
+                                <td colspan="5" class="text-center">
+                                    No pharmacy staff registered yet.
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+            <!-- BILLING STAFF MANAGEMENT -->
+
+<section id="billing-staff" class="content-card">
+
+    <h5 class="section-title mb-3">
+        💳 Billing Staff Management
+    </h5>
+
+    <!-- CREATE BILLING STAFF ACCOUNT -->
+
+    <div class="doctor-form-card">
+
+        <h6 class="section-title mb-3">
+            Create Billing Staff Account
+        </h6>
+
+        <form method="POST"
+              action="{{ url_for('main.admin_add_billing_staff') }}">
+
+            <div class="row g-3">
+
+                <div class="col-md-4">
+
+                    <label class="form-label">
+                        Staff Name
+                    </label>
+
+                    <input type="text"
+                           name="full_name"
+                           class="form-control"
+                           placeholder="Enter billing staff name"
+                           required>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <label class="form-label">
+                        Email Address
+                    </label>
+
+                    <input type="email"
+                           name="email"
+                           class="form-control"
+                           placeholder="billing@example.com"
+                           required>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <label class="form-label">
+                        Password
+                    </label>
+
+                    <input type="password"
+                           name="password"
+                           class="form-control"
+                           minlength="8"
+                           placeholder="Minimum 8 characters"
+                           required>
+
+                </div>
+
+                <div class="col-12">
+
+                    <button type="submit" class="btn btn-success">
+                        + Create Billing Account
+                    </button>
+
+                    <button type="reset"
+                            class="btn btn-outline-secondary">
+                        Clear
+                    </button>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- REGISTERED BILLING STAFF -->
+
+    <h6 class="section-title mt-4 mb-3">
+        Registered Billing Staff
+    </h6>
+
+    <div class="table-responsive">
+
+        <table class="table table-bordered table-hover">
+
+            <thead>
+
+                <tr>
+                    <th>User ID</th>
+                    <th>Staff Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Account Status</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for staff in billing_staff %}
+
+                <tr>
+
+                    <td>{{ staff.user_id }}</td>
+
+                    <td>{{ staff.full_name }}</td>
+
+                    <td>{{ staff.email }}</td>
+
+                    <td>
+                        <span class="badge bg-primary">
+                            Billing
+                        </span>
+                    </td>
+
+                    <td>
+
+                        {% if staff.is_active %}
+
+                            <span class="badge bg-success">
+                                Active
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge bg-danger">
+                                Inactive
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="5" class="text-center">
+                        No billing staff registered yet.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+
+            <!-- APPOINTMENTS -->
+
+            <section id="appointments" class="content-card">
+
+                <h5 class="section-title mb-3">
+                    All Hospital Appointments
+                </h5>
+
+                <div class="table-responsive">
+
+                    <table class="table table-bordered table-hover">
+
+                        <thead>
+
+                            <tr>
+                                <th>ID</th>
+                                <th>Patient</th>
+                                <th>Doctor</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Status</th>
+                                <th>Admin Actions</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            {% for appointment, patient, doctor, user in appointments %}
+
+                            <tr>
+
+                                <td>{{ appointment.appointment_id }}</td>
+                                <td>{{ user.full_name }}</td>
+                                <td>{{ doctor.name }}</td>
+                                <td>{{ appointment.appointment_date }}</td>
+                                <td>{{ appointment.time_slot }}</td>
+
+                                <td>
+
+                                    {% if appointment.status == 'Approved' %}
+
+                                        <span class="badge bg-success">
+                                            Approved
+                                        </span>
+
+                                    {% elif appointment.status == 'Rejected' %}
+
+                                        <span class="badge bg-danger">
+                                            Rejected
+                                        </span>
+
+                                    {% elif appointment.status == 'Completed' %}
+
+                                        <span class="badge bg-primary">
+                                            Completed
+                                        </span>
+
+                                    {% elif appointment.status == 'Cancelled' %}
+
+                                        <span class="badge bg-secondary">
+                                            Cancelled
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="badge bg-warning text-dark">
+                                            {{ appointment.status }}
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                                <td>
+
+                                    {% if appointment.status == 'Pending' %}
+
+                                        <form method="POST"
+                                              action="{{ url_for('main.admin_update_appointment', appointment_id=appointment.appointment_id) }}"
+                                              class="action-form">
+
+                                            <input type="hidden"
+                                                   name="status"
+                                                   value="Approved">
+
+                                            <button type="submit"
+                                                    class="btn btn-success btn-sm">
+                                                Approve
+                                            </button>
+
+                                        </form>
+
+                                        <form method="POST"
+                                              action="{{ url_for('main.admin_update_appointment', appointment_id=appointment.appointment_id) }}"
+                                              class="action-form">
+
+                                            <input type="hidden"
+                                                   name="status"
+                                                   value="Rejected">
+
+                                            <button type="submit"
+                                                    class="btn btn-danger btn-sm">
+                                                Reject
+                                            </button>
+
+                                        </form>
+
+                                        <form method="POST"
+                                              action="{{ url_for('main.admin_update_appointment', appointment_id=appointment.appointment_id) }}"
+                                              class="action-form">
+
+                                            <input type="hidden"
+                                                   name="status"
+                                                   value="Cancelled">
+
+                                            <button type="submit"
+                                                    class="btn btn-secondary btn-sm"
+                                                    onclick="return confirm('Are you sure you want to cancel this appointment?')">
+                                                Cancel
+                                            </button>
+
+                                        </form>
+
+                                    {% elif appointment.status == 'Approved' %}
+
+                                        <form method="POST"
+                                              action="{{ url_for('main.admin_update_appointment', appointment_id=appointment.appointment_id) }}"
+                                              class="action-form">
+
+                                            <input type="hidden"
+                                                   name="status"
+                                                   value="Completed">
+
+                                            <button type="submit"
+                                                    class="btn btn-primary btn-sm">
+                                                Mark Completed
+                                            </button>
+
+                                        </form>
+
+                                        <form method="POST"
+                                              action="{{ url_for('main.admin_update_appointment', appointment_id=appointment.appointment_id) }}"
+                                              class="action-form">
+
+                                            <input type="hidden"
+                                                   name="status"
+                                                   value="Cancelled">
+
+                                            <button type="submit"
+                                                    class="btn btn-secondary btn-sm"
+                                                    onclick="return confirm('Are you sure you want to cancel this appointment?')">
+                                                Cancel
+                                            </button>
+
+                                        </form>
+
+                                    {% else %}
+
+                                        <span class="text-muted">
+                                            No actions available
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                            {% else %}
+
+                            <tr>
+                                <td colspan="7" class="text-center">
+                                    No appointments available.
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+
+            <!-- FOOTER -->
+
+            <footer class="text-center text-muted mt-4 mb-3">
+                XYZ Hospital Management System | Admin Panel
+            </footer>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- BOOTSTRAP JAVASCRIPT -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+
+<!-- SEARCH FUNCTIONALITY -->
+
+<script>
+
+    function addTableSearch(inputId, tableId) {
+
+        const searchInput = document.getElementById(inputId);
+        const table = document.getElementById(tableId);
+
+        if (!searchInput || !table) return;
+
+        searchInput.addEventListener("input", function () {
+
+            const searchText = this.value.trim().toLowerCase();
+
+            const rows = table.querySelectorAll("tbody tr");
+
+            rows.forEach(function (row) {
+
+                const rowText = row.textContent.toLowerCase();
+
+                row.style.display =
+                    rowText.includes(searchText) ? "" : "none";
+
+            });
+
+        });
+
+    }
+
+    addTableSearch("patientSearch", "patientsTable");
+    addTableSearch("doctorSearch", "doctorsTable");
+
+</script>
+
+</body>
+
+</html>

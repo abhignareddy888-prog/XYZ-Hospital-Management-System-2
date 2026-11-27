@@ -1,0 +1,313 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Billing Reports | XYZ Hospital</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <style>
+        body {
+            background: #f3f6fc;
+            font-family: Arial, sans-serif;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #172554, #2563eb);
+            color: white;
+            padding: 28px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            border: none;
+            border-radius: 14px;
+            padding: 22px;
+            height: 100%;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.07);
+        }
+
+        .stat-card h3 {
+            font-weight: bold;
+        }
+
+        .report-card {
+            background: white;
+            padding: 24px;
+            border-radius: 14px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+            margin-bottom: 24px;
+        }
+
+        .collection-value {
+            font-size: 25px;
+            font-weight: bold;
+            color: #198754;
+        }
+
+        .method-cash { color: #198754; }
+        .method-upi { color: #6f42c1; }
+        .method-card { color: #0d6efd; }
+
+        .table th {
+            background: #eef2ff;
+            white-space: nowrap;
+        }
+
+        .filter-btn {
+            margin: 4px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container py-4">
+
+    <!-- HEADER -->
+
+    <div class="header d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+        <div>
+            <h2>📊 Billing Reports & Analytics</h2>
+            <p class="mb-1">XYZ Hospital Management System</p>
+            <small>Welcome, {{ current_user.full_name }}</small>
+        </div>
+
+        <div class="d-flex gap-2 flex-wrap">
+
+            <a href="{{ url_for('main.billing_dashboard') }}"
+               class="btn btn-light">
+                ← Billing Dashboard
+            </a>
+
+            <a href="{{ url_for('main.logout') }}"
+               class="btn btn-outline-light">
+                Logout
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- PERIOD FILTER -->
+
+    <div class="report-card">
+
+        <h5 class="mb-3">📅 Select Collection Period</h5>
+
+        <div class="d-flex flex-wrap">
+
+            <a href="{{ url_for('main.billing_reports', period='daily') }}"
+               class="btn filter-btn {% if period == 'daily' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                Daily
+            </a>
+
+            <a href="{{ url_for('main.billing_reports', period='weekly') }}"
+               class="btn filter-btn {% if period == 'weekly' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                Weekly
+            </a>
+
+            <a href="{{ url_for('main.billing_reports', period='monthly') }}"
+               class="btn filter-btn {% if period == 'monthly' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                Monthly
+            </a>
+
+            <a href="{{ url_for('main.billing_reports', period='all') }}"
+               class="btn filter-btn {% if period == 'all' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                All Time
+            </a>
+
+        </div>
+
+        <p class="text-muted mt-3 mb-0">
+            Showing report for: <strong>{{ period_label }}</strong>
+        </p>
+
+    </div>
+
+
+    <!-- REVENUE SUMMARY -->
+
+    <h4 class="mb-3">💰 Collection Overview</h4>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="stat-card">
+                <h6 class="text-muted">Total Revenue Collected</h6>
+                <h3 class="text-success">
+                    ₹{{ "%.2f"|format(total_revenue) }}
+                </h3>
+                <small class="text-muted">Selected period</small>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card">
+                <h6 class="text-muted">Paid Bills</h6>
+                <h3 class="text-primary">{{ paid_count }}</h3>
+                <small class="text-muted">Selected period</small>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card">
+                <h6 class="text-muted">Pending Bills</h6>
+                <h3 class="text-warning">{{ pending_count }}</h3>
+                <small class="text-muted">All pending payments</small>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- PAYMENT METHOD BREAKDOWN -->
+
+    <h4 class="mb-3">💳 Payment Method Breakdown</h4>
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-4">
+            <div class="stat-card">
+                <h6 class="method-cash">💵 Cash Collection</h6>
+                <h3 class="method-cash">
+                    ₹{{ "%.2f"|format(cash_collection) }}
+                </h3>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card">
+                <h6 class="method-upi">📱 UPI Collection</h6>
+                <h3 class="method-upi">
+                    ₹{{ "%.2f"|format(upi_collection) }}
+                </h3>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="stat-card">
+                <h6 class="method-card">💳 Card Collection</h6>
+                <h3 class="method-card">
+                    ₹{{ "%.2f"|format(card_collection) }}
+                </h3>
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- PENDING AMOUNT -->
+
+    <div class="report-card">
+
+        <h5>⏳ Outstanding Payments</h5>
+
+        <h2 class="text-warning">
+            ₹{{ "%.2f"|format(pending_amount) }}
+        </h2>
+
+        <p class="text-muted mb-0">
+            Total amount from all bills currently awaiting payment.
+        </p>
+
+    </div>
+
+
+    <!-- PAID BILL DETAILS -->
+
+    <div class="report-card">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+
+            <h5 class="mb-0">📋 Paid Bill Records</h5>
+
+            <a href="{{ url_for('main.export_billing_report') }}"
+               class="btn btn-success">
+                ⬇ Download CSV Report
+            </a>
+
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="table table-bordered table-hover align-middle">
+
+                <thead>
+                    <tr>
+                        <th>Bill ID</th>
+                        <th>Appointment ID</th>
+                        <th>Amount</th>
+                        <th>Payment Method</th>
+                        <th>Payment Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for bill in paid_bills %}
+
+                    <tr>
+                        <td>#{{ bill.bill_id }}</td>
+
+                        <td>{{ bill.appointment_id }}</td>
+
+                        <td class="text-success fw-bold">
+                            ₹{{ "%.2f"|format(bill.total_amount) }}
+                        </td>
+
+                        <td>{{ bill.payment_method or "Not recorded" }}</td>
+
+                        <td>{{ bill.payment_date or "Not available" }}</td>
+
+                        <td>
+                            <span class="badge bg-success">
+                                {{ bill.payment_status }}
+                            </span>
+                        </td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">
+                            No paid bills found for this period.
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <small class="text-muted">
+            The CSV button downloads all billing records, not just the selected period.
+        </small>
+
+    </div>
+
+
+    <!-- FOOTER -->
+
+    <footer class="text-center text-muted mt-4 mb-3">
+        XYZ Hospital Management System | Billing Analytics
+    </footer>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>
